@@ -1,6 +1,7 @@
 {
   "name": "sonora-website",
-  "version": "2.7.0",
+  "version": "2.8.0",
+  "type": "module",
   "description": "Sonora Official Website and Web Player",
   "scripts": {
     "build": "echo 'Static build ready'",
