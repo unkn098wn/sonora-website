@@ -1,4 +1,5 @@
 tests/
+downloads/
 worker.js
 wrangler.jsonc
 package.json
