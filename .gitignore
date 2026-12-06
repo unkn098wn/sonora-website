@@ -1,5 +1,10 @@
 # Exclude downloads folder from git repository (hosted via GitHub Releases)
 downloads/
+.wrangler/
+node_modules/
+*.exe
+*.apk
+*.zip
 .DS_Store
 Thumbs.db
 .idea/

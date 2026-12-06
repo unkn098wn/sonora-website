@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import worker from '../worker.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WEBSITE_DIR = path.resolve(__dirname, '..');
 
 class MockKV {
   constructor(initial = {}) {
@@ -442,4 +448,141 @@ test('Orphaned placeholder user:tg_wezreg merges cleanly into user:tg_960674720 
   assert.equal(s2.telegram_bot_users, 1);
   assert.equal(s2.app_users, 1);
   assert.equal(s2.breakdown.cloud_sync, 1);
+});
+
+test('Feedback, roadmap voting, redirects, and dynamic KV pages work cleanly', async (t) => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('{"success":true}', { status: 200 });
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const env = makeEnv({
+    'page:index': '<html>edge-index</html>',
+  });
+  const ctx = makeCtx();
+
+  // Feedback empty message -> 400; valid -> 200
+  const badFb = await worker.fetch(
+    new Request('https://sonora-website.sonoramusic.workers.dev/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: '   ' }),
+    }),
+    env,
+    ctx
+  );
+  assert.equal(badFb.status, 400);
+
+  const okFb = await worker.fetch(
+    new Request('https://sonora-website.sonoramusic.workers.dev/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category: 'idea', name: 'Tester', contact: '@tester', message: 'Great sound' }),
+    }),
+    env,
+    ctx
+  );
+  assert.equal(okFb.status, 200);
+  const fbJson = await okFb.json();
+  assert.equal(fbJson.success, true);
+  assert.match(fbJson.ticket_id, /^SON-\d{4}$/);
+
+  // Roadmap vote increments persisted count
+  await worker.fetch(
+    new Request('https://sonora-website.sonoramusic.workers.dev/api/roadmap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ feature_id: 'carplay_auto' }),
+    }),
+    env,
+    ctx
+  );
+  const rmRes = await worker.fetch(new Request('https://sonora-website.sonoramusic.workers.dev/api/roadmap'), env, ctx);
+  const rmJson = await rmRes.json();
+  const carplay = rmJson.items.find((i) => i.id === 'carplay_auto');
+  assert.equal(carplay.votes, 149);
+
+  // Redirects for /downloads/* and /telegram
+  const apkRedir = await worker.fetch(
+    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.8.0-Android-ARM64.apk'),
+    env,
+    ctx
+  );
+  assert.equal(apkRedir.status, 302);
+  assert.equal(
+    apkRedir.headers.get('location'),
+    'https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Android.apk'
+  );
+
+  const armv7Redir = await worker.fetch(
+    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.8.0-Android-armeabi-v7a.apk'),
+    env,
+    ctx
+  );
+  assert.equal(armv7Redir.status, 302);
+  assert.equal(
+    armv7Redir.headers.get('location'),
+    'https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Android-armeabi-v7a.apk'
+  );
+
+  const portableRedir = await worker.fetch(
+    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.8.0-Windows-x64-Portable.zip'),
+    env,
+    ctx
+  );
+  assert.equal(portableRedir.status, 302);
+  assert.equal(
+    portableRedir.headers.get('location'),
+    'https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Windows-x64-Portable.zip'
+  );
+
+  const tgRedir = await worker.fetch(new Request('https://sonora-website.sonoramusic.workers.dev/telegram'), env, ctx);
+  assert.equal(tgRedir.status, 302);
+  assert.equal(tgRedir.headers.get('location'), 'https://t.me/sonoramus1c_bot');
+
+  // Dynamic KV page
+  const idxRes = await worker.fetch(new Request('https://sonora-website.sonoramusic.workers.dev/'), env, ctx);
+  assert.equal(idxRes.status, 200);
+  assert.equal(await idxRes.text(), '<html>edge-index</html>');
+
+  await ctx.flush();
+});
+
+test('Server-side JS modules are excluded from env.ASSETS and index.html preserves all 7 init* IIFEs', () => {
+  const assetsIgnore = fs.readFileSync(path.join(WEBSITE_DIR, '.assetsignore'), 'utf8')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  assert.ok(assetsIgnore.includes('worker/'), '.assetsignore must exclude worker/ directory');
+  assert.ok(assetsIgnore.includes('worker.js'), '.assetsignore must exclude worker.js');
+  assert.ok(assetsIgnore.includes('.wrangler/'), '.assetsignore must exclude .wrangler/');
+  assert.ok(assetsIgnore.includes('node_modules/'), '.assetsignore must exclude node_modules/');
+
+  const appJs = fs.readFileSync(path.join(WEBSITE_DIR, 'assets', 'app.js'), 'utf8');
+  for (const fnName of [
+    'init3DSpectrogramCanvas',
+    'init3DHeroTilt',
+    'initAnimeCounters',
+    'initEqTouchControls',
+    'initCookieBanner',
+    'initScrollFadeRays',
+    'initAbyssSparks',
+  ]) {
+    assert.ok(appJs.includes(`function ${fnName}()`), `Missing preserved IIFE ${fnName}`);
+  }
+
+  const indexHtml = fs.readFileSync(path.join(WEBSITE_DIR, 'index.html'), 'utf8');
+  assert.ok(!indexHtml.includes('sonoramusic.ru'), 'index.html must not contain stale sonoramusic.ru URLs');
+  assert.ok(
+    indexHtml.includes('https://sonora-website.sonoramusic.workers.dev/'),
+    'index.html must reference workers.dev canonical/og URL'
+  );
+  for (const relPath of ['privacy.html', 'terms.html', 'assets/app.js', 'assets/styles.css']) {
+    const full = path.join(WEBSITE_DIR, relPath);
+    assert.ok(fs.existsSync(full), `Required website asset missing: ${relPath}`);
+    const content = fs.readFileSync(full, 'utf8');
+    assert.ok(!content.includes('sonoramusic.ru'), `${relPath} must not contain stale sonoramusic.ru URLs`);
+  }
+  assert.equal(fs.existsSync(path.join(WEBSITE_DIR, 'CNAME')), false, 'Unused sonoramusic.ru CNAME must be removed');
 });

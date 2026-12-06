@@ -1,10 +1,13 @@
+worker/
+worker.js
 tests/
 downloads/
-worker.js
 wrangler.jsonc
 package.json
-build_modern_website.py
 DEPLOY_WEBSITE.bat
 START_WEBSITE.bat
 .git/
 .gitignore
+.assetsignore
+.wrangler/
+node_modules/
