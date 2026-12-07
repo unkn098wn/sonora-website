@@ -41,7 +41,7 @@ export default {
       return jsonResponse({
         status: 'online',
         service: 'Sonora Cloud Edge',
-        version: '2.8.0',
+        version: '2.9.0',
         kv_available: Boolean(env.SONORA_KV),
         time: new Date().toISOString(),
       });

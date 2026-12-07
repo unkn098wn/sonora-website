@@ -243,7 +243,7 @@ export async function handleFeedback(request, env, ctx, botOrigin) {
     const name = (body.name || 'Слушатель Sonora').trim();
     const contact = (body.contact || '').trim();
     const message = (body.message || '').trim();
-    const version = (body.version || 'v2.8.0').trim();
+    const version = (body.version || 'v2.9.0').trim();
 
     if (!message) {
       return jsonResponse({ success: false, error: 'Текст обращения не может быть пустым' }, 400);
@@ -330,15 +330,26 @@ export async function handleRoadmap(request, env) {
 }
 
 const EXACT_RELEASE_ASSETS = new Map([
-  ['sonora-v2.8.0-setup.exe', 'Sonora-v2.8.0-Setup.exe'],
-  ['sonora-v2.8.0-windows-x64-setup.exe', 'Sonora-v2.8.0-Windows-x64-Setup.exe'],
-  ['sonora-v2.8.0-windows-x64-portable.zip', 'Sonora-v2.8.0-Windows-x64-Portable.zip'],
-  ['sonora-v2.8.0-android-armeabi-v7a.apk', 'Sonora-v2.8.0-Android-armeabi-v7a.apk'],
-  ['sonora-v2.8.0-android-armv7.apk', 'Sonora-v2.8.0-Android-ARMv7.apk'],
-  ['sonora-v2.8.0-android-arm64-v8a.apk', 'Sonora-v2.8.0-Android-arm64-v8a.apk'],
-  ['sonora-v2.8.0-android-x86_64.apk', 'Sonora-v2.8.0-Android-x86_64.apk'],
-  ['sonora-v2.8.0-android.apk', 'Sonora-v2.8.0-Android.apk'],
-  ['checksums.sha256', 'checksums.sha256'],
+  ['sonora-v2.9.0-setup.exe', 'v2.9.0/Sonora-v2.9.0-Setup.exe'],
+  ['sonora-v2.9.0-windows-x64-setup.exe', 'v2.9.0/Sonora-v2.9.0-Windows-x64-Setup.exe'],
+  ['sonora-v2.9.0-windows-x64-portable.zip', 'v2.9.0/Sonora-v2.9.0-Windows-x64-Portable.zip'],
+  ['sonora-v2.9.0-android-armeabi-v7a.apk', 'v2.9.0/Sonora-v2.9.0-Android-armeabi-v7a.apk'],
+  ['sonora-v2.9.0-android-armv7.apk', 'v2.9.0/Sonora-v2.9.0-Android-ARMv7.apk'],
+  ['sonora-v2.9.0-android-arm64-v8a.apk', 'v2.9.0/Sonora-v2.9.0-Android-arm64-v8a.apk'],
+  ['sonora-v2.9.0-android-arm64.apk', 'v2.9.0/Sonora-v2.9.0-Android-ARM64.apk'],
+  ['sonora-v2.9.0-android-x86_64.apk', 'v2.9.0/Sonora-v2.9.0-Android-x86_64.apk'],
+  ['sonora-v2.9.0-android.apk', 'v2.9.0/Sonora-v2.9.0-Android.apk'],
+  ['sonora-v2.9.0-android-universal.apk', 'v2.9.0/Sonora-v2.9.0-Android-Universal.apk'],
+  ['sonora-v2.9.0-android-universal-release.apk', 'v2.9.0/Sonora-v2.9.0-Android-Universal-Release.apk'],
+  ['sonora-v2.8.0-setup.exe', 'v2.8.0/Sonora-v2.8.0-Setup.exe'],
+  ['sonora-v2.8.0-windows-x64-setup.exe', 'v2.8.0/Sonora-v2.8.0-Windows-x64-Setup.exe'],
+  ['sonora-v2.8.0-windows-x64-portable.zip', 'v2.8.0/Sonora-v2.8.0-Windows-x64-Portable.zip'],
+  ['sonora-v2.8.0-android-armeabi-v7a.apk', 'v2.8.0/Sonora-v2.8.0-Android-armeabi-v7a.apk'],
+  ['sonora-v2.8.0-android-armv7.apk', 'v2.8.0/Sonora-v2.8.0-Android-ARMv7.apk'],
+  ['sonora-v2.8.0-android-arm64-v8a.apk', 'v2.8.0/Sonora-v2.8.0-Android-arm64-v8a.apk'],
+  ['sonora-v2.8.0-android-x86_64.apk', 'v2.8.0/Sonora-v2.8.0-Android-x86_64.apk'],
+  ['sonora-v2.8.0-android.apk', 'v2.8.0/Sonora-v2.8.0-Android.apk'],
+  ['checksums.sha256', 'v2.9.0/checksums.sha256'],
 ]);
 
 export function handleDownloadsRedirect(pathname) {
@@ -347,13 +358,15 @@ export function handleDownloadsRedirect(pathname) {
   let targetFile = EXACT_RELEASE_ASSETS.get(low) || fileName;
   if (!EXACT_RELEASE_ASSETS.has(low)) {
     if (low.includes('android') || low.endsWith('.apk')) {
-      targetFile = 'Sonora-v2.8.0-Android.apk';
+      targetFile = 'v2.9.0/Sonora-v2.9.0-Android.apk';
     } else if (low.includes('setup') || low.includes('windows') || low.endsWith('.exe')) {
-      targetFile = 'Sonora-v2.8.0-Setup.exe';
+      targetFile = 'v2.9.0/Sonora-v2.9.0-Setup.exe';
+    } else {
+      targetFile = `v2.9.0/${targetFile}`;
     }
   }
   return Response.redirect(
-    `https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/${targetFile}`,
+    `https://github.com/unkn098wn/sonora-website/releases/download/${targetFile}`,
     302
   );
 }

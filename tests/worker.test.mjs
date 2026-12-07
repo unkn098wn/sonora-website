@@ -64,7 +64,7 @@ function makeEnv(kvInitial = {}, extra = {}) {
       fetch: async (req) => {
         const u = new URL(req.url);
         if (u.pathname === '/version.json') {
-          return new Response(JSON.stringify({ version: '2.8.0', build_number: 8 }), {
+          return new Response(JSON.stringify({ version: '2.9.0', build_number: 9 }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
           });
@@ -107,7 +107,7 @@ test('GET /health and /api/version return 200 JSON (offline fetch mocked)', asyn
   const vRes = await worker.fetch(new Request('https://sonora-website.sonoramusic.workers.dev/api/version'), env, ctx);
   assert.equal(vRes.status, 200);
   const vJson = await vRes.json();
-  assert.equal(vJson.version, '2.8.0');
+  assert.equal(vJson.version, '2.9.0');
   await ctx.flush();
 });
 
@@ -505,36 +505,58 @@ test('Feedback, roadmap voting, redirects, and dynamic KV pages work cleanly', a
 
   // Redirects for /downloads/* and /telegram
   const apkRedir = await worker.fetch(
-    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.8.0-Android-ARM64.apk'),
+    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.9.0-Android-ARM64.apk'),
     env,
     ctx
   );
   assert.equal(apkRedir.status, 302);
   assert.equal(
     apkRedir.headers.get('location'),
-    'https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Android.apk'
+    'https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android-ARM64.apk'
+  );
+
+  const fallbackApkRedir = await worker.fetch(
+    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-latest.apk'),
+    env,
+    ctx
+  );
+  assert.equal(fallbackApkRedir.status, 302);
+  assert.equal(
+    fallbackApkRedir.headers.get('location'),
+    'https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android.apk'
   );
 
   const armv7Redir = await worker.fetch(
-    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.8.0-Android-armeabi-v7a.apk'),
+    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.9.0-Android-armeabi-v7a.apk'),
     env,
     ctx
   );
   assert.equal(armv7Redir.status, 302);
   assert.equal(
     armv7Redir.headers.get('location'),
-    'https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Android-armeabi-v7a.apk'
+    'https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android-armeabi-v7a.apk'
   );
 
   const portableRedir = await worker.fetch(
-    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.8.0-Windows-x64-Portable.zip'),
+    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.9.0-Windows-x64-Portable.zip'),
     env,
     ctx
   );
   assert.equal(portableRedir.status, 302);
   assert.equal(
     portableRedir.headers.get('location'),
-    'https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Windows-x64-Portable.zip'
+    'https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Windows-x64-Portable.zip'
+  );
+
+  const legacyRedir = await worker.fetch(
+    new Request('https://sonora-website.sonoramusic.workers.dev/downloads/Sonora-v2.8.0-Setup.exe'),
+    env,
+    ctx
+  );
+  assert.equal(legacyRedir.status, 302);
+  assert.equal(
+    legacyRedir.headers.get('location'),
+    'https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Setup.exe'
   );
 
   const tgRedir = await worker.fetch(new Request('https://sonora-website.sonoramusic.workers.dev/telegram'), env, ctx);
