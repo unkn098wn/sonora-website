@@ -619,3 +619,33 @@ test('Server-side JS modules are excluded from env.ASSETS and index.html preserv
   }
   assert.equal(fs.existsSync(path.join(WEBSITE_DIR, 'CNAME')), false, 'Unused sonoramusic.ru CNAME must be removed');
 });
+
+test('GET /api/version ignores stale KV page:version when static ASSETS version.json is newer, while allowing newer KV hotfix', async (t) => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('{"status":"online"}', { status: 200 });
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const staleEnv = makeEnv({
+    'page:version': JSON.stringify({ version: '2.9.0', build_number: 9 }),
+  });
+  const ctx = makeCtx();
+
+  const res1 = await worker.fetch(new Request('https://sonora-website.sonoramusic.workers.dev/api/version'), staleEnv, ctx);
+  assert.equal(res1.status, 200);
+  const v1 = await res1.json();
+  assert.equal(v1.version, '3.0.0');
+  assert.equal(v1.build_number, 10);
+
+  const newerKvEnv = makeEnv({
+    'page:version': JSON.stringify({ version: '3.0.1', build_number: 11 }),
+  });
+  const res2 = await worker.fetch(new Request('https://sonora-website.sonoramusic.workers.dev/api/version'), newerKvEnv, ctx);
+  assert.equal(res2.status, 200);
+  const v2 = await res2.json();
+  assert.equal(v2.version, '3.0.1');
+  assert.equal(v2.build_number, 11);
+
+  await ctx.flush();
+});

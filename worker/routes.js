@@ -22,31 +22,94 @@ const KV_PAGE_MAP = {
   '/privacy.html': { key: 'page:privacy', type: 'text/html; charset=utf-8', noCache: true },
   '/terms': { key: 'page:terms', type: 'text/html; charset=utf-8', noCache: true },
   '/terms.html': { key: 'page:terms', type: 'text/html; charset=utf-8', noCache: true },
-  '/version.json': { key: 'page:version', type: 'application/json; charset=utf-8', noCache: false },
 };
 
 const kvUnavailable = () => jsonResponse({ success: false, error: 'KV storage binding unavailable' }, 503);
 
+function parseVersionManifest(rawJson) {
+  try {
+    const parsed = JSON.parse(rawJson);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const rawVer = String(parsed.version || parsed.tag_name || '')
+      .trim()
+      .replace(/^[vV]/, '')
+      .split('+')[0];
+    if (!rawVer) return null;
+    const parts = rawVer.split('.').map((p) => Number.parseInt(p, 10) || 0);
+    const build = Number.parseInt(String(parsed.build_number ?? parsed.buildNumber ?? 0), 10) || 0;
+    return { parts, build };
+  } catch (_) {
+    return null;
+  }
+}
+
+function compareVersionManifests(a, b) {
+  if (!a && !b) return 0;
+  if (!a) return -1;
+  if (!b) return 1;
+  const len = Math.max(a.parts.length, b.parts.length);
+  for (let i = 0; i < len; i++) {
+    const va = a.parts[i] || 0;
+    const vb = b.parts[i] || 0;
+    if (va !== vb) return va - vb;
+  }
+  return a.build - b.build;
+}
+
 export async function handleVersion(env, url) {
+  let kvVersion = null;
   if (env.SONORA_KV) {
-    const kvVersion = await env.SONORA_KV.get('page:version');
-    if (kvVersion) {
+    try {
+      kvVersion = await env.SONORA_KV.get('page:version');
+    } catch (_) {}
+  }
+
+  let assetText = null;
+  let assetHeaders = null;
+  let assetStatus = 200;
+  if (env.ASSETS) {
+    try {
+      const assetReq = new Request(new URL('/version.json', url.origin), { method: 'GET' });
+      const assetResp = await env.ASSETS.fetch(assetReq);
+      if (assetResp.ok) {
+        assetText = await assetResp.text();
+        assetHeaders = new Headers(assetResp.headers);
+        assetHeaders.set('Access-Control-Allow-Origin', '*');
+        assetHeaders.set('Content-Type', 'application/json; charset=utf-8');
+        assetStatus = assetResp.status;
+      }
+    } catch (_) {}
+  }
+
+  if (kvVersion && assetText) {
+    const kvMeta = parseVersionManifest(kvVersion);
+    const assetMeta = parseVersionManifest(assetText);
+    if (compareVersionManifests(kvMeta, assetMeta) > 0) {
       return new Response(kvVersion, {
         status: 200,
         headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' }),
       });
     }
-  }
-  if (env.ASSETS) {
-    const assetReq = new Request(new URL('/version.json', url.origin), { method: 'GET' });
-    const assetResp = await env.ASSETS.fetch(assetReq);
-    const clonedHeaders = new Headers(assetResp.headers);
-    clonedHeaders.set('Access-Control-Allow-Origin', '*');
-    return new Response(assetResp.body, {
-      status: assetResp.status,
-      headers: clonedHeaders,
+    return new Response(assetText, {
+      status: assetStatus,
+      headers: assetHeaders,
     });
   }
+
+  if (assetText) {
+    return new Response(assetText, {
+      status: assetStatus,
+      headers: assetHeaders,
+    });
+  }
+
+  if (kvVersion) {
+    return new Response(kvVersion, {
+      status: 200,
+      headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' }),
+    });
+  }
+
   return jsonResponse({ error: 'version manifest unavailable' }, 404);
 }
 
