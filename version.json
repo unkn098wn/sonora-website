@@ -1,38 +1,38 @@
 {
-  "version": "2.9.0",
-  "build_number": 9,
-  "tag_name": "v2.9.0",
-  "release_notes": "Sonora 2.9.0: Глобальный мини-плеер внизу на всех экранах (кроме Настроек и Плеера); причёски для маскота и полный образ Канеки Кена; исправленная посадка маскота на полоске перемотки в плеере и на всех поверхностях; сохранение треков и ремиксов в валидный .mp3 на Windows и Android; очистка и модульность кода, исправленные ссылки сайта и прямая выдача APK/EXE в Telegram-боте.",
-  "body": "Sonora 2.9.0: Глобальный мини-плеер внизу на всех экранах (кроме Настроек и Плеера); причёски для маскота и полный образ Канеки Кена; исправленная посадка маскота на полоске перемотки в плеере и на всех поверхностях; сохранение треков и ремиксов в валидный .mp3 на Windows и Android; очистка и модульность кода, исправленные ссылки сайта и прямая выдача APK/EXE в Telegram-боте.",
-  "published_at": "2026-12-08T00:15:00Z",
+  "version": "3.0.0",
+  "build_number": 10,
+  "tag_name": "v3.0.0",
+  "release_notes": "Sonora 3.0.0: Плавная аудио-реактивность и танцы маскота без резких переходов; ускоренная параллельная «Моя волна» с защитой от гонок; обновлённые клиенты YouTube/Innertube и надёжное восстановление потоков при обрывах; исправленный сброс громкости, экспорт MP3 и полностью адаптированная светлая минималистичная тема.",
+  "body": "Sonora 3.0.0: Плавная аудио-реактивность и танцы маскота без резких переходов; ускоренная параллельная «Моя волна» с защитой от гонок; обновлённые клиенты YouTube/Innertube и надёжное восстановление потоков при обрывах; исправленный сброс громкости, экспорт MP3 и полностью адаптированная светлая минималистичная тема.",
+  "published_at": "2026-12-30T11:25:00Z",
   "html_url": "https://sonora-website.sonoramusic.workers.dev",
-  "download_url_windows": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Setup.exe",
-  "download_url_android": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android.apk",
+  "download_url_windows": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Setup.exe",
+  "download_url_android": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Android.apk",
   "assets": [
     {
-      "name": "Sonora-v2.9.0-Setup.exe",
-      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Setup.exe",
-      "size": 32076588
+      "name": "Sonora-v3.0.0-Setup.exe",
+      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Setup.exe",
+      "size": 32102227
     },
     {
-      "name": "Sonora-v2.9.0-Android-arm64-v8a.apk",
-      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android-arm64-v8a.apk",
-      "size": 51515176
+      "name": "Sonora-v3.0.0-Android-arm64-v8a.apk",
+      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Android-arm64-v8a.apk",
+      "size": 51646344
     },
     {
-      "name": "Sonora-v2.9.0-Android-armeabi-v7a.apk",
-      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android-armeabi-v7a.apk",
-      "size": 48762120
+      "name": "Sonora-v3.0.0-Android-armeabi-v7a.apk",
+      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Android-armeabi-v7a.apk",
+      "size": 48844136
     },
     {
-      "name": "Sonora-v2.9.0-Android.apk",
-      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android.apk",
-      "size": 145533496
+      "name": "Sonora-v3.0.0-Android.apk",
+      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Android.apk",
+      "size": 145877656
     },
     {
       "name": "checksums.sha256",
-      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/checksums.sha256",
-      "size": 1113
+      "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/checksums.sha256",
+      "size": 1102
     }
   ]
 }
